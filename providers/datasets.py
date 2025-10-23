@@ -1,3 +1,5 @@
+# providers/datasets.py
+
 import os
 import boto3
 import botocore
@@ -19,7 +21,7 @@ def aws_credentials() -> tuple[str, str, str]:
         logging.info("AWS credentials not found, generating...")
 
         try:
-            subprocess.run(["python", "/app/providers/credentials.py"])
+            subprocess.run(["python", "providers/credentials.py"])
         except subprocess.CalledProcessError as e:
             logging.error(f"Failed to generate AWS credentials: {e}")
             raise
@@ -54,14 +56,20 @@ def handler(event: dict) -> None:
     dataset: str = event["dataset"]
 
     try:
-        os.mkdir("/app/data")
+        os.chdir("providers")
+        logging.info("Changed working directory to providers")
+    except FileNotFoundError:
+        pass
+
+    try:
+        os.mkdir("data")
         logging.info("Created data directory")
     except FileExistsError:
         pass
 
     try:
         logging.info(f"Downloading dataset {dataset}...")
-        s3.download_file(bucket_prefix, f"{dataset}.nc", f"/app/data/{dataset}.nc")
+        s3.download_file(bucket_prefix, f"{dataset}.nc", f"data/{dataset}.nc")
         logging.info(f"Dataset {dataset} downloaded")
     except botocore.exceptions.ClientError as e:
         if e.response["Error"]["Code"] == "404":

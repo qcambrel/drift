@@ -1,1 +1,12 @@
 .env
+
+data/__pycache__
+features/__pycache__
+metrics/__pycache__
+plotting/__pycache__
+providers/__pycache__
+tests/__pycache__
+
+.pytest_cache
+
+.DS_Store
